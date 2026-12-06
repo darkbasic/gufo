@@ -29,6 +29,19 @@ target_link_libraries(ds4_config_f32_test PRIVATE gufo_deepseek_v4_flash)
 add_test(NAME ds4.config_f32 COMMAND ds4_config_f32_test)
 set_tests_properties(ds4.config_f32 PROPERTIES LABELS "cpu;ds4;loader")
 
+# GGML block-geometry contract for the ds4 GGUF loader: compiles the
+# production runtime/model_data.cpp into the test (like the continuation
+# identity check above) and stubs the ROCm entry points that the CPU GGUF
+# parse path never calls.
+add_executable(ds4_gguf_type_sizes_test gguf_type_sizes_test.cpp)
+target_compile_definitions(ds4_gguf_type_sizes_test PRIVATE
+  GUFO_DS4_MODEL_DATA_CPP="${PROJECT_SOURCE_DIR}/src/models/deepseek_v4_flash/runtime/model_data.cpp")
+target_include_directories(ds4_gguf_type_sizes_test PRIVATE
+  ${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(ds4_gguf_type_sizes_test PRIVATE gufo_logging gufo_platform)
+add_test(NAME ds4.gguf_type_sizes COMMAND ds4_gguf_type_sizes_test)
+set_tests_properties(ds4.gguf_type_sizes PROPERTIES LABELS "cpu;ds4;loader;correctness")
+
 add_executable(ds4_chat_template_test chat_template_test.cpp)
 target_link_libraries(ds4_chat_template_test PRIVATE gufo_core
   gufo_deepseek_v4_flash_text gufo_test_source_path)
